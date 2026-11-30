@@ -1,6 +1,7 @@
 """Keep the template notice with installed files without changing project terms."""
 
 from pathlib import Path
+import json
 import subprocess
 import sys
 import tempfile
@@ -21,6 +22,15 @@ def apply_template(target):
 
 
 class TemplateNotice(unittest.TestCase):
+    def assert_notice_check_fails(self, target):
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/init_project.py"), str(target), "--check", "--format", "json"],
+            capture_output=True, text=True,
+        )
+        checks = {check["id"]: check for check in json.loads(result.stdout)["checks"]}
+        self.assertIn("core.license", checks)
+        self.assertEqual("fail", checks["core.license"]["state"])
+
     def test_new_project_receives_the_full_notice(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory)
@@ -39,6 +49,20 @@ class TemplateNotice(unittest.TestCase):
 
     def test_bundled_notice_matches_the_public_license(self):
         self.assertEqual((ROOT / "LICENSE").read_bytes(), (ROOT / NOTICE).read_bytes())
+
+    def test_missing_installed_notice_fails_check(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory)
+            apply_template(target)
+            (target / NOTICE).unlink()
+            self.assert_notice_check_fails(target)
+
+    def test_altered_installed_notice_fails_check(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory)
+            apply_template(target)
+            (target / NOTICE).write_text("Different terms\n", encoding="utf-8")
+            self.assert_notice_check_fails(target)
 
 
 if __name__ == "__main__":
