@@ -1,9 +1,9 @@
 """Install or check the core council workflow in a target repository.
 
-Plan (default) writes nothing. --apply writes files. --check verifies that a
-target still follows the core rules. In an existing project the script never
-overwrites a file: it writes the template version of a conflicting file to
-docs/init-proposals/ and lists the conflict in docs/init-report.md.
+Plan (default) writes nothing. --apply writes files in a trusted local target.
+Existing application files are preserved. Generated reports and proposals may
+be refreshed. --check inspects core files and static workflow text; actual CI
+execution still needs the documented red-to-green proof.
 
 Run from this template checkout with Python 3.11 or later:
 
@@ -14,6 +14,7 @@ Run from this template checkout with Python 3.11 or later:
 from __future__ import annotations
 
 import datetime
+import hashlib
 import json
 import re
 import sys
@@ -39,6 +40,7 @@ CHECKOUT_ACTION = "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v
 WORKFLOW_PATH = ".github/workflows/quality.yml"
 REPORT_PATH = "docs/init-report.md"
 PROPOSALS_DIR = "docs/init-proposals"
+TEMPLATE_NOTICE_SHA256 = "efaae8d2911b33fe89547fa044c71cf42e472cbc19c2ab3c95bb64fa98b6f6b6"
 
 CORE_FILES = (
     "AGENTS.md",
@@ -522,7 +524,26 @@ def write(path: Path, text: str | bytes) -> None:
         path.write_text(text)
 
 
+def validate_write_paths(target: Path, actions: list[Action]) -> None:
+    destinations = [Path(REPORT_PATH)]
+    for action in actions:
+        if action.kind not in {"create", "proposal", "workflow", "workflow-proposal"}:
+            continue
+        destinations.append(Path(action.path))
+        if action.kind == "workflow":
+            destinations.append(Path(PROPOSALS_DIR) / action.path)
+    for relative in destinations:
+        if relative.is_absolute() or ".." in relative.parts:
+            raise ValueError(f"Setup path must stay inside the target: {relative}")
+        current = target
+        for part in relative.parts:
+            current = current / part
+            if current.is_symlink() or current.resolve() != current:
+                raise ValueError(f"Refusing symlink or redirected setup path: {relative}. No setup file was written.")
+
+
 def apply(target: Path, survey_result: Survey, answers: dict, actions: list[Action], report: str) -> list[str]:
+    validate_write_paths(target, actions)
     written = []
     for action in actions:
         destination = target / action.path
@@ -550,6 +571,7 @@ CHECKS = (
     ("core.quality", "docs/quality.md", None, "core quality rules"),
     ("core.release", "docs/release.md", None, "release record"),
     ("core.regressions", "docs/regressions/README.md", None, "regression corpus"),
+    ("core.license", "docs/template-license.txt", None, "template license notice"),
     ("pr.weakened-tests", ".github/pull_request_template.md", "Tests removed, skipped or loosened", "PR template asks about weakened tests"),
     ("pr.red-result", ".github/pull_request_template.md", "failing test result before the change", "PR template asks for the red result"),
 )
@@ -563,6 +585,8 @@ def check(target: Path) -> list[CheckResult]:
         path = target / relative
         if not path.is_file():
             results.append(CheckResult(check_id, "fail", f"Workflow setup is incomplete: missing {relative} ({label})"))
+        elif check_id == "core.license" and hashlib.sha256(path.read_text(encoding="utf-8").encode("utf-8")).hexdigest() != TEMPLATE_NOTICE_SHA256:
+            results.append(CheckResult(check_id, "fail", "The template license notice changed. Restore the complete notice before redistributing template files."))
         elif phrase and phrase not in path.read_text(encoding="utf-8"):
             results.append(CheckResult(check_id, "fail", f"Workflow setup is incomplete: {relative}: missing '{phrase}' ({label})"))
         else:
@@ -634,7 +658,13 @@ def main(argv: list[str] | None = None) -> int:
     report = report_text(target, survey_result, answers, is_new, actions, questions, args.date, dangling)
 
     if args.apply:
-        for path in apply(target, survey_result, answers, actions, report):
+        try:
+            written = apply(target, survey_result, answers, actions, report)
+        except (ValueError, OSError) as error:
+            result = make_report([], error=f"Setup could not complete: {error}")
+            print_report(result, output_format)
+            return result["exit_code"]
+        for path in written:
             print(f"wrote {path}")
     else:
         print(report)

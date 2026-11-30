@@ -84,7 +84,7 @@ class CLIContract(unittest.TestCase):
     def test_valid_project_and_copied_module(self):
         self.assertEqual((ROOT / "scripts/check_results.py").read_bytes(), (self.target / "scripts/check_results.py").read_bytes())
         report = self.assert_report(self.execute(self.init_command(self.target)), 0)
-        self.assertEqual(len(report["checks"]), 10)
+        self.assertEqual(len(report["checks"]), 11)
         other = self.directory / "other"
         shutil.copytree(self.target, other)
         self.assert_report(self.execute(self.init_command(other, installed=True), cwd=other), 0)
@@ -109,7 +109,7 @@ class CLIContract(unittest.TestCase):
     def test_missing_brief_warns_without_inferred_approval(self):
         (self.target / "docs/project-brief.md").unlink()
         report = self.assert_report(self.execute(self.init_command(self.target)), 2)
-        self.assertEqual(len(report["checks"]), 10)
+        self.assertEqual(len(report["checks"]), 11)
         self.assertEqual([check["state"] for check in report["checks"][-3:]], ["fail", "warn", "warn"])
         self.assertTrue(all(check["approval"] is None for check in report["checks"][-2:]))
 

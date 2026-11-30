@@ -37,6 +37,7 @@ These regression checks are carried into the initial public snapshot. Historical
 | R-0006 | Accepted JSON argument abbreviations must retain JSON on argument or import failure. | Python CLI, synthetic fixtures | Abbreviated-format and missing-helper checks in `tests/test_cli_contract.py` | Present in initial snapshot | Regression checks | Active |
 | R-0007 | A public snapshot must exclude internal records and machine-specific paths and include its reuse license. | Repository files | `tests/test_public_snapshot.py` | Publication cleanup | Publication regression checks | Active |
 | R-0008 | Installed template files must include their full MIT notice without replacing project terms. | Python CLI, empty and existing synthetic targets | `tests/test_template_notice.py` | Template notice delivery | Security review | Active |
+| R-0009 | Setup writes must not follow symlinks into existing data or leave partial setup files after rejection. | Python CLI, disposable synthetic targets | `tests/test_installer_boundaries.py` | Preflight write-path validation | Security review | Active |
 
 ### Run the checks
 
