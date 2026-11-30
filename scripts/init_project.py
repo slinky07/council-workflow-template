@@ -524,8 +524,22 @@ def write(path: Path, text: str | bytes) -> None:
         path.write_text(text)
 
 
+def setup_path_problem(target: Path, relative: Path) -> str | None:
+    """Return the reason a managed path is not a standalone local destination."""
+    if relative.is_absolute() or ".." in relative.parts:
+        return f"Setup path must stay inside the target: {relative}"
+    current = target
+    for part in relative.parts:
+        current = current / part
+        if current.is_symlink() or current.resolve() != current:
+            return f"Refusing symlink or redirected setup path: {relative}"
+    if current.is_file() and current.stat().st_nlink > 1:
+        return f"Refusing hard-linked setup file: {relative}"
+    return None
+
+
 def validate_write_paths(target: Path, actions: list[Action]) -> None:
-    destinations = [Path(REPORT_PATH)]
+    destinations = [Path(REPORT_PATH), Path("docs/template-license.txt")]
     for action in actions:
         if action.kind not in {"create", "proposal", "workflow", "workflow-proposal"}:
             continue
@@ -533,13 +547,9 @@ def validate_write_paths(target: Path, actions: list[Action]) -> None:
         if action.kind == "workflow":
             destinations.append(Path(PROPOSALS_DIR) / action.path)
     for relative in destinations:
-        if relative.is_absolute() or ".." in relative.parts:
-            raise ValueError(f"Setup path must stay inside the target: {relative}")
-        current = target
-        for part in relative.parts:
-            current = current / part
-            if current.is_symlink() or current.resolve() != current:
-                raise ValueError(f"Refusing symlink or redirected setup path: {relative}. No setup file was written.")
+        problem = setup_path_problem(target, relative)
+        if problem:
+            raise ValueError(f"{problem}. No setup file was written.")
 
 
 def apply(target: Path, survey_result: Survey, answers: dict, actions: list[Action], report: str) -> list[str]:
@@ -585,6 +595,8 @@ def check(target: Path) -> list[CheckResult]:
         path = target / relative
         if not path.is_file():
             results.append(CheckResult(check_id, "fail", f"Workflow setup is incomplete: missing {relative} ({label})"))
+        elif check_id == "core.license" and (problem := setup_path_problem(target, Path(relative))):
+            results.append(CheckResult(check_id, "fail", f"The template notice must be a standalone local file: {problem}"))
         elif check_id == "core.license" and hashlib.sha256(path.read_text(encoding="utf-8").encode("utf-8")).hexdigest() != TEMPLATE_NOTICE_SHA256:
             results.append(CheckResult(check_id, "fail", "The template license notice changed. Restore the complete notice before redistributing template files."))
         elif phrase and phrase not in path.read_text(encoding="utf-8"):

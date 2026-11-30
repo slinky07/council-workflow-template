@@ -21,13 +21,13 @@ class InstallerBoundaries(unittest.TestCase):
     def tearDown(self):
         self.temporary.cleanup()
 
-    def assert_apply_refused_without_writes(self):
+    def assert_apply_refused_without_writes(self, reason="symlink"):
         result = subprocess.run(
             [sys.executable, str(ROOT / "scripts/init_project.py"), str(self.target), "--apply"],
             capture_output=True, text=True,
         )
         self.assertNotEqual(0, result.returncode)
-        self.assertIn("symlink", result.stdout + result.stderr)
+        self.assertIn(reason, result.stdout + result.stderr)
         self.assertEqual("Keep these bytes\n", self.saved.read_text(encoding="utf-8"))
         self.assertFalse((self.target / "AGENTS.md").exists())
 
@@ -42,6 +42,11 @@ class InstallerBoundaries(unittest.TestCase):
         (folder / "init-report.md").symlink_to(self.saved)
         (self.target / "docs").symlink_to(folder, target_is_directory=True)
         self.assert_apply_refused_without_writes()
+
+    def test_hard_linked_report_preserves_application_data(self):
+        (self.target / "docs").mkdir()
+        (self.target / "docs/init-report.md").hardlink_to(self.saved)
+        self.assert_apply_refused_without_writes("hard-linked")
 
 
 if __name__ == "__main__":

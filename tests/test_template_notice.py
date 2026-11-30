@@ -64,6 +64,34 @@ class TemplateNotice(unittest.TestCase):
             (target / NOTICE).write_text("Different terms\n", encoding="utf-8")
             self.assert_notice_check_fails(target)
 
+    def test_linked_installed_notice_fails_check(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            target = base / "project"
+            target.mkdir()
+            apply_template(target)
+            shared = base / "shared-notice.txt"
+            shared.write_bytes((ROOT / "LICENSE").read_bytes())
+            (target / NOTICE).unlink()
+            (target / NOTICE).symlink_to(shared)
+            self.assert_notice_check_fails(target)
+
+    def test_apply_refuses_matching_linked_notice(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            target = base / "project"
+            (target / "docs").mkdir(parents=True)
+            shared = base / "shared-notice.txt"
+            shared.write_bytes((ROOT / "LICENSE").read_bytes())
+            (target / NOTICE).symlink_to(shared)
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/init_project.py"), str(target), "--apply"],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(0, result.returncode)
+            self.assertIn("symlink", result.stdout + result.stderr)
+            self.assertFalse((target / "AGENTS.md").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

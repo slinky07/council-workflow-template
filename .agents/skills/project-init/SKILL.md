@@ -14,7 +14,8 @@ Use only a local target the owner controls. Review symlinks before planning or
 applying. They must stay inside the intended checkout. Use owner-reviewed TOML
 answers and CI commands. This setup tool does not sandbox untrusted repositories.
 Do not change the target concurrently while the command runs. Apply refuses
-symlinked or redirected write paths before it creates any setup file.
+symlinked, redirected or hard-linked setup destinations before creating files.
+The installed template notice must be a standalone local file, not a link.
 Preserve any existing `docs/init-report.md` and `docs/init-proposals/` before
 another apply. It refreshes the report and can replace a generated proposal.
 

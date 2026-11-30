@@ -12,7 +12,7 @@ The template has a core and two optional modules.
 | Council | [Council skill](.agents/skills/council/SKILL.md), [reviewer roles](.codex/agents/) and [run record](docs/run.md) | Optional |
 | Learning | [Learning loop](docs/learning.md), [evidence ledger](docs/evidence.md), [trials](docs/trial.md) and the [harness program](docs/harness/program.md) | Optional |
 
-Use the [project init skill](.agents/skills/project-init/SKILL.md) for a new project and for an existing one. Run it only on a local target you control, with owner-reviewed TOML answers and CI commands. Inspect target symlinks before planning or applying. They must not point outside the intended checkout. Apply refuses symlinked or redirected write paths before writing setup files. Do not modify the target concurrently. This tool is not a sandbox for untrusted repositories.
+Use the [project init skill](.agents/skills/project-init/SKILL.md) for a new project and for an existing one. Run it only on a local target you control, with owner-reviewed TOML answers and CI commands. Inspect target symlinks before planning or applying. They must not point outside the intended checkout. Apply refuses symlinked, redirected or hard-linked setup destinations before writing files. The template notice must be a standalone local file. Do not modify the target concurrently. This tool is not a sandbox for untrusted repositories.
 
 Before applying again, preserve any existing `docs/init-report.md` and `docs/init-proposals/`. Apply refreshes the report and can replace a prior generated proposal. From this checkout, with Python 3.11 or later:
 
