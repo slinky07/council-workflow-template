@@ -12,11 +12,13 @@ The template has a core and two optional modules.
 | Council | [Council skill](.agents/skills/council/SKILL.md), [reviewer roles](.codex/agents/) and [run record](docs/run.md) | Optional |
 | Learning | [Learning loop](docs/learning.md), [evidence ledger](docs/evidence.md), [trials](docs/trial.md) and the [harness program](docs/harness/program.md) | Optional |
 
-Use the [project init skill](.agents/skills/project-init/SKILL.md) for a new project and for an existing one. From this checkout, with Python 3.11 or later:
+Use the [project init skill](.agents/skills/project-init/SKILL.md) for a new project and for an existing one. Run it only on a local target you control, with owner-reviewed TOML answers and CI commands. Inspect target symlinks before planning or applying. They must not point outside the intended checkout. This tool is not a sandbox for untrusted repositories.
+
+Before applying again, preserve any existing `docs/init-report.md` and `docs/init-proposals/`. Apply refreshes the report and can replace a prior generated proposal. From this checkout, with Python 3.11 or later:
 
 1. Inspect the target. Nothing is written: `python3 scripts/init_project.py TARGET`
 2. Ask the owner the open questions in the report. For an existing project, the owner also decides which source wins when its rules conflict with the template. Save the answers in a TOML file.
-3. Apply: `python3 scripts/init_project.py TARGET --apply --answers TARGET/init-answers.toml`. In an existing project the script never overwrites a file. It writes proposals to `docs/init-proposals/` for a person to merge.
+3. Apply: `python3 scripts/init_project.py TARGET --apply --answers TARGET/init-answers.toml`. In an existing project the script preserves application files and writes conflicts to `docs/init-proposals/` for a person to merge. Generated reports and proposals can be refreshed as described above.
 4. Prove the gate. Push a test that fails on purpose and see CI go red. Make it pass and see CI go green. Record both runs as corpus entry `R-0000`.
 5. Check later: `python3 scripts/init_project.py TARGET --check`.
 
@@ -58,4 +60,4 @@ Run `python3 -m unittest discover -s tests -p test_public_snapshot.py` to check 
 
 ## License
 
-[MIT](LICENSE). Keep the license notice with redistributed template files. When adopting into an existing project, retain this notice with the copied files and preserve the project's own license.
+[MIT](LICENSE). Keep the license notice with redistributed template files. The installer includes the full notice at `docs/template-license.txt`. It preserves an existing project's root license. Resolve any notice conflict through the generated proposal before redistributing the copied files.

@@ -1,0 +1,45 @@
+"""Keep the template notice with installed files without changing project terms."""
+
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+NOTICE = Path("docs/template-license.txt")
+
+
+def apply_template(target):
+    subprocess.run(
+        [sys.executable, str(ROOT / "scripts/init_project.py"), str(target), "--apply"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+
+class TemplateNotice(unittest.TestCase):
+    def test_new_project_receives_the_full_notice(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory)
+            apply_template(target)
+            self.assertEqual((ROOT / "LICENSE").read_bytes(), (target / NOTICE).read_bytes())
+
+    def test_existing_project_license_is_preserved(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory)
+            (target / "README.md").write_text("# Existing project\n", encoding="utf-8")
+            license_file = target / "LICENSE"
+            license_file.write_text("Existing project terms\n", encoding="utf-8")
+            apply_template(target)
+            self.assertEqual("Existing project terms\n", license_file.read_text(encoding="utf-8"))
+            self.assertEqual((ROOT / "LICENSE").read_bytes(), (target / NOTICE).read_bytes())
+
+    def test_bundled_notice_matches_the_public_license(self):
+        self.assertEqual((ROOT / "LICENSE").read_bytes(), (ROOT / NOTICE).read_bytes())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -42,6 +42,7 @@ PROPOSALS_DIR = "docs/init-proposals"
 
 CORE_FILES = (
     "AGENTS.md",
+    "docs/template-license.txt",
     "docs/quality.md",
     "docs/release.md",
     "docs/governance.md",

@@ -8,6 +8,14 @@ agent rules, the [quality rules](../../../docs/quality.md), the regression
 corpus, the release record and a CI gate. The council and learning modules are
 optional. One implementer runs this skill. The owner answers the questions.
 
+## Access boundary
+
+Use only a local target the owner controls. Review symlinks before planning or
+applying. They must stay inside the intended checkout. Use owner-reviewed TOML
+answers and CI commands. This setup tool does not sandbox untrusted repositories.
+Preserve any existing `docs/init-report.md` and `docs/init-proposals/` before
+another apply. It refreshes the report and can replace a generated proposal.
+
 ## 1. Inspect (read-only)
 
 Run the planner from this template checkout. It writes nothing.
@@ -87,6 +95,9 @@ init report. In an existing project it creates only missing files. It writes
 proposals for conflicts and adds the CI workflow only when `ci` is `add` or
 `replace`. A command that the owner has not given becomes a CI step that
 fails with a message. The gate stays red until the owner fills it.
+
+The full template notice is copied to `docs/template-license.txt`. Keep it with
+redistributed template files. Do not replace the application's root license.
 
 Then merge each proposal by hand under the owner's `rules` answer. Keep the
 owner's existing rules that do not conflict. Fill the
