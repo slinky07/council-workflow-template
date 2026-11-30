@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "spawn_agent$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/council_agents.py\" guard",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
