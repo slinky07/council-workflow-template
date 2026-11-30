@@ -93,7 +93,9 @@ Use this shared result model for check commands. Each check has one state and a 
 
 A run error has an empty `checks` array. Do not publish partial results as a completed run. `could not run` is a run error, not a check state. The SARIF column defines the mapping only; these commands do not emit SARIF.
 
-The init check reports ten required checks: `core.quality`, `core.release`, `core.regressions`, `pr.weakened-tests`, `pr.red-result`, `rules.quality-link`, `ci.pull-request`, `brief.exists`, `brief.regression-command` and `brief.testing-level`. If the brief is missing, its two settings checks cannot run. They carry no inferred skip approval.
+The init check reports eleven required checks: `core.quality`, `core.release`, `core.regressions`, `core.license`, `pr.weakened-tests`, `pr.red-result`, `rules.quality-link`, `ci.pull-request`, `brief.exists`, `brief.regression-command` and `brief.testing-level`. `core.license` checks the complete notice, with line endings normalized. If the brief is missing, its two settings checks cannot run. They carry no inferred skip approval.
+
+`ci.pull-request` is a static text hint. Any `pull_request` mention can match, including a comment. This check does not parse YAML or prove GitHub execution. Record an actual failing PR run and a passing run before relying on the gate. File checks do not establish required-check enforcement or production acceptance.
 
 The template check reports five required checks: `template.skills`, `template.roles`, `template.required-text`, `template.init-sources` and `template.trial-export`. These checks inspect workflow files and exports. They do not execute an adopter's product tests or prove its CI gate.
 

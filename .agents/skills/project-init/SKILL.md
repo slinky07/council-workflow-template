@@ -8,6 +8,17 @@ agent rules, the [quality rules](../../../docs/quality.md), the regression
 corpus, the release record and a CI gate. The council and learning modules are
 optional. One implementer runs this skill. The owner answers the questions.
 
+## Access boundary
+
+Use only a local target the owner controls. Review symlinks before planning or
+applying. They must stay inside the intended checkout. Use owner-reviewed TOML
+answers and CI commands. This setup tool does not sandbox untrusted repositories.
+Do not change the target concurrently while the command runs. Apply refuses
+symlinked, redirected or hard-linked setup destinations before creating files.
+The installed template notice must be a standalone local file, not a link.
+Preserve any existing `docs/init-report.md` and `docs/init-proposals/` before
+another apply. It refreshes the report and can replace a generated proposal.
+
 ## 1. Inspect (read-only)
 
 Run the planner from this template checkout. It writes nothing.
@@ -19,9 +30,9 @@ instruction files, CI, tests and each planned action. Read the report with
 the owner.
 
 - **New project.** The target has no agent instructions, no CI and no tests.
-- **Existing project.** The target has any of them. The script never
-  overwrites a file in this mode. It writes the template version of each
-  conflicting file to `docs/init-proposals/` and lists the conflict.
+- **Existing project.** The target has any of them. Application files stay
+  unchanged. Conflicting template versions go to `docs/init-proposals/`.
+  Generated proposals and the init report can be refreshed on a later apply.
 
 Use `--mode new` or `--mode existing` only when the owner decides that the
 detection is wrong.
@@ -88,6 +99,9 @@ proposals for conflicts and adds the CI workflow only when `ci` is `add` or
 `replace`. A command that the owner has not given becomes a CI step that
 fails with a message. The gate stays red until the owner fills it.
 
+The full template notice is copied to `docs/template-license.txt`. Keep it with
+redistributed template files. Do not replace the application's root license.
+
 Then merge each proposal by hand under the owner's `rules` answer. Keep the
 owner's existing rules that do not conflict. Fill the
 [project brief](../../../docs/project-brief.md). Remove links to modules that
@@ -124,7 +138,8 @@ same results. Exit codes are 0 (pass), 1 (warning, inconclusive or required
 skip), 2 (failed check) and 64 (could not run). See
 [check results](../../../docs/quality.md#check-results).
 
-The check fails when a core file, the quality link in the agent rules, the PR
-template lines, a CI workflow on pull requests or the filled corpus row is
-missing. Run it in CI or before a release. A second run of `--apply` with the same
-answers rewrites only the init report. It changes no other file.
+The check fails when a core file, the complete template notice, the quality link,
+the PR template lines, a workflow text mention of `pull_request`, or the filled
+brief rows are missing. The workflow text check is a static hint. A comment can
+match it. It does not prove valid YAML or an actual CI run. Use the real PR gate
+proof above. A repeated apply may refresh the report and generated proposals.

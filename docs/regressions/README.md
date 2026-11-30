@@ -36,9 +36,13 @@ These regression checks are carried into the initial public snapshot. Historical
 | R-0005 | Failure reasons must explain the consequence and preserve roster context. | Python CLI, synthetic fixtures | `test_failure_reasons_explain_the_user_consequence` and `test_roster_validation_failure_keeps_its_context` in `tests/test_cli_contract.py` | Present in initial snapshot | Regression checks | Active |
 | R-0006 | Accepted JSON argument abbreviations must retain JSON on argument or import failure. | Python CLI, synthetic fixtures | Abbreviated-format and missing-helper checks in `tests/test_cli_contract.py` | Present in initial snapshot | Regression checks | Active |
 | R-0007 | A public snapshot must exclude internal records and machine-specific paths and include its reuse license. | Repository files | `tests/test_public_snapshot.py` | Publication cleanup | Publication regression checks | Active |
+| R-0008 | Installed template files must include their full MIT notice without replacing project terms. | Python CLI, empty and existing synthetic targets | `tests/test_template_notice.py` | Template notice delivery | Security review | Active |
+| R-0009 | Setup writes must not follow symlinks into existing data or leave partial setup files after rejection. | Python CLI, disposable synthetic targets | `tests/test_installer_boundaries.py` | Preflight write-path validation | Security review | Active |
 
 ### Run the checks
 
-Run `python3 -m unittest discover -s tests -v` from this repository. The corpus uses disposable synthetic projects. Run `python3 scripts/check_template.py` to validate the bundled files and committed learner export.
+From the public template checkout, run `python3 -m unittest discover -s tests -v` and `python3 scripts/check_template.py`. Those scripts and tests belong to the template. They are not all copied into an adopting project. The template corpus uses disposable synthetic projects.
+
+In an adopting project, use that project's fast, nightly and release commands from its project brief. Replace the carried template catalogue with that project's own regression entries. Do not run template-only commands from an adopter directory unless those files were separately installed there.
 
 For a new defect, record a public baseline failure and candidate pass under the rules above. Keep only sanitized receipts. Never infer an adopter's CI, device or production acceptance from these template tests.

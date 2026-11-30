@@ -309,7 +309,7 @@ class CheckOutput(unittest.TestCase):
         self.assertEqual(report["exit_code"], code)
         ids = [result["id"] for result in report["checks"]]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(len(ids), 10)
+        self.assertEqual(len(ids), 11)
         self.assertTrue(all(result["state"] == "pass" for result in report["checks"]))
         self.assertEqual(snapshot(self.target), before)
 
@@ -340,7 +340,7 @@ class CheckOutput(unittest.TestCase):
         code, out = run(self.target, "--check", "--format", "json")
         report = json.loads(out)
         self.assertEqual(code, 2)
-        self.assertEqual(len(report["checks"]), 10)
+        self.assertEqual(len(report["checks"]), 11)
         self.assertTrue(all(result["state"] == "warn" for result in report["checks"][-2:]))
 
     def test_unreadable_check_returns_no_results(self):
